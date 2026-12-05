@@ -1,0 +1,54 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.box {
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  box-shadow: 4px 4px 0 var(--shadow);
+  padding: 0.6rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.boxPrimary {
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+.boxAccent {
+  background: var(--accent);
+  color: var(--accent-fg);
+  transform: rotate(-1.5deg);
+}
+
+.value {
+  font-family: var(--font-head);
+  font-size: 1.45rem;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.label {
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.88;
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .boxAccent {
+    grid-column: span 2;
+    transform: rotate(-0.8deg);
+  }
+}

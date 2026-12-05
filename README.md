@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The CodeBreakers Club (TCB) — Achievements Page
 
-## Getting Started
+Neobrutalist, Genshin-character-select-inspired Hall of Fame for **The CodeBreakers Club**, Ramdeobaba University, Nagpur (`/achievements`, with `/` redirecting to `/achievements`).
 
-First, run the development server:
+## Stack
+
+- **Next.js (App Router)** + **TypeScript** (strict mode)
+- **Three.js** (vanilla, client-only via `next/dynamic` with `ssr: false`)
+- **CSS Modules** + CSS custom properties (`Teal` and `Ink + Gold` themes via `data-theme`)
+- **next/font** (`Space Grotesk`, `Archivo Black`, `JetBrains Mono`) & **next/image**
+
+## Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Adding a New Member or Achievement
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All roster and achievement data lives in [`src/lib/achievements/data.ts`](src/lib/achievements/data.ts):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Add an achievement to an existing member**: Find the member object in `MEMBERS` and append an entry to their `achievements` array:
+   ```ts
+   {
+     title: "Smart India Hackathon 2025 Winner",
+     rank: "1st", // optional: "1st", "2nd", "3rd", "Finalist", etc.
+     category: "Hackathon", // "Hackathon" | "Competition" | "Placement" | "Event podium" | "Other"
+     org: "SIH 2025",
+     year: 2025,
+     ctc: "12 LPA", // optional, for Placement entries
+   }
+   ```
+2. **Add a new member**: Add a new `Member` object to `MEMBERS` with a unique `slug` (kebab-case), `name`, `role`, optional `domain`, `photo` (`https://thecodebreakers2k25.vercel.app/team/<First_Last>.webp` or omit for an automatic initials avatar), `github`, `linkedin`, and `achievements`.
+3. `wins` and category counts are derived automatically from `achievements.length`.

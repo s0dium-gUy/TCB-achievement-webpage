@@ -1,40 +1,112 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core TCB Club Palette */
+  --ink: #080c12;
+  --teal: #14b8a6;
+  --teal-deep: #0d9488;
+  --gold: #f5b82e;
+  --paper: #f4f1e8;
+  --white: #ffffff;
+  --coral: #ff6b57;
+  --lavender: #b794f6;
+
+  /* Category Tokens */
+  --cat-hackathon-bg: #14b8a6;
+  --cat-hackathon-fg: #080c12;
+  --cat-competition-bg: #f5b82e;
+  --cat-competition-fg: #080c12;
+  --cat-placement-bg: #f4f1e8;
+  --cat-placement-fg: #080c12;
+  --cat-event-bg: #ff6b57;
+  --cat-event-fg: #080c12;
+  --cat-other-bg: #b794f6;
+  --cat-other-fg: #080c12;
+
+  /* Neobrutalist Geometry */
+  --border-w: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+
+  /* Typography */
+  --font-sans: var(--font-space), ui-sans-serif, system-ui, sans-serif;
+  --font-head: var(--font-display), var(--font-space), ui-sans-serif, sans-serif;
+  --font-code: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Theme 1: Teal (default) — crisp paper canvas, ink borders, teal & gold accents */
+html[data-theme="teal"] {
+  color-scheme: light;
+  --bg: var(--paper);
+  --surface: var(--white);
+  --surface-muted: #e9e4d7;
+  --surface-tint: #ccf5ef;
+  --text: var(--ink);
+  --text-muted: #334155;
+  --primary: var(--teal);
+  --primary-fg: var(--ink);
+  --accent: var(--gold);
+  --accent-fg: var(--ink);
+  --border: var(--ink);
+  --shadow: var(--ink);
+  --dot-color: rgba(8, 12, 18, 0.14);
+  --focus-ring: #0d9488;
+  --watermark-stroke: rgba(8, 12, 18, 0.16);
 }
 
-html {
-  height: 100%;
+/* Theme 2: Ink + Gold — deep ink navy canvas, gold borders & accents, teal highlights */
+html[data-theme="ink"] {
+  color-scheme: dark;
+  --bg: #080c12;
+  --surface: #111824;
+  --surface-muted: #192436;
+  --surface-tint: #132c33;
+  --text: #f4f1e8;
+  --text-muted: #b8c2d1;
+  --primary: var(--gold);
+  --primary-fg: var(--ink);
+  --accent: var(--teal);
+  --accent-fg: var(--ink);
+  --border: #f5b82e;
+  --shadow: #000000;
+  --dot-color: rgba(245, 184, 46, 0.16);
+  --focus-ring: #14b8a6;
+  --watermark-stroke: rgba(245, 184, 46, 0.22);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
   min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+/* Dot-grid / halftone neobrutalist background */
+body {
+  background-image: radial-gradient(var(--dot-color) 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+}
+
+/* Accessible thick teal focus ring */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
 }
 
 a {
@@ -42,8 +114,22 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
