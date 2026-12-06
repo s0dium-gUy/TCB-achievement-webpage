@@ -32,10 +32,43 @@ function addOutlinedMesh(
   return mesh;
 }
 
+function makeRenderer(container: HTMLDivElement): THREE.WebGLRenderer | null {
+  while (container.firstChild) {
+    container.removeChild(container.firstChild);
+  }
+
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+  } catch {
+    return null;
+  }
+
+  if (!renderer.getContext()) {
+    renderer.dispose();
+    return null;
+  }
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  const width = container.clientWidth || 400;
+  const height = container.clientHeight || 400;
+  renderer.setSize(width, height, false);
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
+  renderer.domElement.style.display = "block";
+  container.appendChild(renderer.domElement);
+  return renderer;
+}
+
 export default function Stage3D({ category }: Stage3DProps) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const primaryMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
-  const accentMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const backHostRef = useRef<HTMLDivElement>(null);
+  const frontHostRef = useRef<HTMLDivElement>(null);
+  const primaryMatsRef = useRef<THREE.MeshStandardMaterial[]>([]);
+  const accentMatsRef = useRef<THREE.MeshStandardMaterial[]>([]);
   const [webglUnavailable] = useState(() => {
     if (typeof document === "undefined") return false;
     try {
@@ -46,66 +79,34 @@ export default function Stage3D({ category }: Stage3DProps) {
     }
   });
 
-  // Sync primary crystal color with member's top achievement category
   useEffect(() => {
     const hex = CATEGORY_META[category].threeColor;
-    if (primaryMatRef.current) {
-      primaryMatRef.current.color.setHex(hex);
-    }
-    if (accentMatRef.current) {
-      accentMatRef.current.color.setHex(
-        category === "Competition" ? 0x14b8a6 : 0xf5b82e,
-      );
-    }
+    const accent = category === "Competition" ? 0x14b8a6 : 0xf5b82e;
+    for (const mat of primaryMatsRef.current) mat.color.setHex(hex);
+    for (const mat of accentMatsRef.current) mat.color.setHex(accent);
   }, [category]);
 
   useEffect(() => {
     if (webglUnavailable) return;
-    const container = hostRef.current;
-    if (!container) return;
+    const backHost = backHostRef.current;
+    const frontHost = frontHostRef.current;
+    if (!backHost || !frontHost) return;
 
-    // Strict Mode safety: clear any residual canvas
-    while (container.firstChild) {
-      container.removeChild(container.firstChild);
-    }
-
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: "high-performance",
-      });
-    } catch {
+    const backRenderer = makeRenderer(backHost);
+    const frontRenderer = makeRenderer(frontHost);
+    if (!backRenderer || !frontRenderer) {
+      backRenderer?.dispose();
+      frontRenderer?.dispose();
       return;
     }
 
-    const gl = renderer.getContext();
-    if (!gl) {
-      renderer.dispose();
-      return;
-    }
+    const width = backHost.clientWidth || 400;
+    const height = backHost.clientHeight || 400;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    const width = container.clientWidth || 400;
-    const height = container.clientHeight || 400;
-    renderer.setSize(width, height, false);
-    renderer.domElement.style.width = "100%";
-    renderer.domElement.style.height = "100%";
-    renderer.domElement.style.display = "block";
-    container.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
+    const backScene = new THREE.Scene();
+    const frontScene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 50);
     camera.position.set(0, 0.15, 6.2);
-
-    // Lighting for crisp flat-shaded neobrutalist facets
-    const ambient = new THREE.AmbientLight(0xffffff, 1.35);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-    keyLight.position.set(4, 6, 5);
-    const rimLight = new THREE.DirectionalLight(0x14b8a6, 0.9);
-    rimLight.position.set(-5, -2, -4);
-    scene.add(ambient, keyLight, rimLight);
 
     const bundles: MeshBundle[] = [];
     const outlineMat = new THREE.MeshBasicMaterial({
@@ -113,21 +114,27 @@ export default function Stage3D({ category }: Stage3DProps) {
       side: THREE.BackSide,
     });
 
-    const primaryMat = new THREE.MeshStandardMaterial({
-      color: CATEGORY_META[category].threeColor,
-      flatShading: true,
-      roughness: 0.35,
-      metalness: 0.2,
-    });
-    primaryMatRef.current = primaryMat;
+    const makePrimary = () =>
+      new THREE.MeshStandardMaterial({
+        color: CATEGORY_META[category].threeColor,
+        flatShading: true,
+        roughness: 0.35,
+        metalness: 0.2,
+      });
+    const makeAccent = () =>
+      new THREE.MeshStandardMaterial({
+        color: category === "Competition" ? 0x14b8a6 : 0xf5b82e,
+        flatShading: true,
+        roughness: 0.3,
+        metalness: 0.35,
+      });
 
-    const accentMat = new THREE.MeshStandardMaterial({
-      color: category === "Competition" ? 0x14b8a6 : 0xf5b82e,
-      flatShading: true,
-      roughness: 0.3,
-      metalness: 0.35,
-    });
-    accentMatRef.current = accentMat;
+    const backPrimary = makePrimary();
+    const backAccent = makeAccent();
+    const frontPrimary = makePrimary();
+    const frontAccent = makeAccent();
+    primaryMatsRef.current = [backPrimary, frontPrimary];
+    accentMatsRef.current = [backAccent, frontAccent];
 
     const inkMat = new THREE.MeshStandardMaterial({
       color: 0x1e293b,
@@ -136,92 +143,111 @@ export default function Stage3D({ category }: Stage3DProps) {
       metalness: 0.15,
     });
 
-    const rootGroup = new THREE.Group();
-    scene.add(rootGroup);
+    // Separate outlines per GL context
+    const backOutline = outlineMat;
+    const frontOutline = outlineMat.clone();
 
-    // Central low-poly trophy crystal
+    const addLights = (scene: THREE.Scene) => {
+      const ambient = new THREE.AmbientLight(0xffffff, 1.35);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+      keyLight.position.set(4, 6, 5);
+      const rimLight = new THREE.DirectionalLight(0x14b8a6, 0.9);
+      rimLight.position.set(-5, -2, -4);
+      scene.add(ambient, keyLight, rimLight);
+    };
+    addLights(backScene);
+    addLights(frontScene);
+
+    const backRoot = new THREE.Group();
+    backScene.add(backRoot);
+    const frontRoot = new THREE.Group();
+    frontScene.add(frontRoot);
+
+    // Central trophy stays behind the carousel
     const trophyGroup = new THREE.Group();
-    rootGroup.add(trophyGroup);
+    backRoot.add(trophyGroup);
 
     const crystalGeo = new THREE.OctahedronGeometry(1.15, 0);
     const crystal = addOutlinedMesh(
       trophyGroup,
       crystalGeo,
-      primaryMat,
-      outlineMat,
+      backPrimary,
+      backOutline,
       bundles,
       1.06,
     );
     crystal.scale.set(0.88, 1.25, 0.88);
     crystal.position.y = 0.25;
 
-    // Pedestal base
     const baseGeo = new THREE.CylinderGeometry(0.55, 0.78, 0.42, 6);
     const baseMesh = addOutlinedMesh(
       trophyGroup,
       baseGeo,
       inkMat,
-      outlineMat,
+      backOutline,
       bundles,
       1.07,
     );
     baseMesh.position.y = -1.15;
 
-    // Medal / Halo ring
     const ringGeo = new THREE.TorusGeometry(1.65, 0.08, 6, 18);
     const ringMesh = addOutlinedMesh(
       trophyGroup,
       ringGeo,
-      accentMat,
-      outlineMat,
+      backAccent,
+      backOutline,
       bundles,
       1.12,
     );
     ringMesh.rotation.x = Math.PI * 0.36;
     ringMesh.rotation.y = Math.PI * 0.12;
 
-    // Floating geometric shapes
+    // Floaters render on the front layer so they can pass over cards
     const floaters: {
       mesh: THREE.Mesh;
       radius: number;
       speed: number;
       phase: number;
       yAmp: number;
+      zBias: number;
     }[] = [];
 
     const floaterSpecs = [
       {
-        geo: new THREE.TetrahedronGeometry(0.32, 0),
-        mat: accentMat,
-        radius: 2.3,
+        geo: new THREE.TetrahedronGeometry(0.38, 0),
+        mat: frontAccent,
+        radius: 2.55,
         speed: 0.45,
         phase: 0.2,
-        yAmp: 0.5,
+        yAmp: 0.7,
+        zBias: 0.85,
       },
       {
-        geo: new THREE.IcosahedronGeometry(0.28, 0),
-        mat: primaryMat,
-        radius: 2.5,
+        geo: new THREE.IcosahedronGeometry(0.32, 0),
+        mat: frontPrimary,
+        radius: 2.75,
         speed: -0.35,
         phase: 2.1,
-        yAmp: 0.65,
+        yAmp: 0.85,
+        zBias: 1.05,
       },
       {
-        geo: new THREE.BoxGeometry(0.34, 0.34, 0.34),
-        mat: accentMat,
-        radius: 2.15,
+        geo: new THREE.BoxGeometry(0.4, 0.4, 0.4),
+        mat: frontAccent,
+        radius: 2.4,
         speed: 0.3,
         phase: 4.0,
-        yAmp: 0.4,
+        yAmp: 0.55,
+        zBias: 0.7,
       },
     ];
 
     for (const spec of floaterSpecs) {
       const m = addOutlinedMesh(
-        rootGroup,
+        frontRoot,
         spec.geo,
         spec.mat,
-        outlineMat,
+        frontOutline,
         bundles,
         1.1,
       );
@@ -231,10 +257,10 @@ export default function Stage3D({ category }: Stage3DProps) {
         speed: spec.speed,
         phase: spec.phase,
         yAmp: spec.yAmp,
+        zBias: spec.zBias,
       });
     }
 
-    // Pointer parallax state
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const onPointerMove = (e: PointerEvent) => {
       const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
@@ -244,19 +270,23 @@ export default function Stage3D({ category }: Stage3DProps) {
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
 
-    // ResizeObserver
+    const resizeBoth = (w: number, h: number) => {
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      backRenderer.setSize(w, h, false);
+      frontRenderer.setSize(w, h, false);
+    };
+
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
-      const w = Math.max(entry.contentRect.width, 1);
-      const h = Math.max(entry.contentRect.height, 1);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h, false);
+      resizeBoth(
+        Math.max(entry.contentRect.width, 1),
+        Math.max(entry.contentRect.height, 1),
+      );
     });
-    resizeObserver.observe(container);
+    resizeObserver.observe(backHost);
 
-    // Visibility & Intersection pausing
     let isTabVisible = !document.hidden;
     let isInView = true;
     let rafId = 0;
@@ -274,10 +304,11 @@ export default function Stage3D({ category }: Stage3DProps) {
 
       for (const f of floaters) {
         const angle = elapsed * f.speed + f.phase;
+        // Push floaters toward the camera so they clearly skim in front of cards
         f.mesh.position.set(
           Math.cos(angle) * f.radius,
           Math.sin(elapsed * 0.9 + f.phase) * f.yAmp,
-          Math.sin(angle) * f.radius * 0.55 - 0.5,
+          Math.sin(angle) * f.radius * 0.7 + f.zBias,
         );
         f.mesh.rotation.x += dt * 0.7;
         f.mesh.rotation.y += dt * 0.9;
@@ -285,10 +316,13 @@ export default function Stage3D({ category }: Stage3DProps) {
 
       pointer.x += (pointer.targetX - pointer.x) * 0.06;
       pointer.y += (pointer.targetY - pointer.y) * 0.06;
-      rootGroup.rotation.y = pointer.x;
-      rootGroup.rotation.x = pointer.y;
+      backRoot.rotation.y = pointer.x;
+      backRoot.rotation.x = pointer.y;
+      frontRoot.rotation.y = pointer.x;
+      frontRoot.rotation.x = pointer.y;
 
-      renderer.render(scene, camera);
+      backRenderer.render(backScene, camera);
+      frontRenderer.render(frontScene, camera);
     };
 
     const tick = (now: number) => {
@@ -326,9 +360,8 @@ export default function Stage3D({ category }: Stage3DProps) {
       },
       { threshold: 0.05 },
     );
-    intersectionObserver.observe(container);
+    intersectionObserver.observe(backHost);
 
-    // Initial render (static frame if reduced motion, otherwise starts loop)
     renderFrame(0.016);
     if (!prefersReducedMotion) {
       rafId = requestAnimationFrame(tick);
@@ -341,18 +374,23 @@ export default function Stage3D({ category }: Stage3DProps) {
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
 
-      primaryMatRef.current = null;
-      accentMatRef.current = null;
+      primaryMatsRef.current = [];
+      accentMatsRef.current = [];
 
       for (const b of bundles) {
         b.geometry.dispose();
         for (const m of b.materials) m.dispose();
       }
-      outlineMat.dispose();
-      renderer.dispose();
+      backOutline.dispose();
+      frontOutline.dispose();
+      backRenderer.dispose();
+      frontRenderer.dispose();
 
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
+      if (backRenderer.domElement.parentNode === backHost) {
+        backHost.removeChild(backRenderer.domElement);
+      }
+      if (frontRenderer.domElement.parentNode === frontHost) {
+        frontHost.removeChild(frontRenderer.domElement);
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -360,21 +398,35 @@ export default function Stage3D({ category }: Stage3DProps) {
 
   if (webglUnavailable) {
     return (
-      <div className={styles.stage3d} aria-hidden="true">
-        <div className={styles.fallback}>
-          <div className={styles.fallbackRing} />
-          <div
-            className={styles.fallbackDiamond}
-            style={{ backgroundColor: CATEGORY_META[category].bgVar }}
-          />
+      <>
+        <div className={styles.stage3dBack} aria-hidden="true">
+          <div className={styles.fallback}>
+            <div className={styles.fallbackRing} />
+            <div
+              className={styles.fallbackDiamond}
+              style={{ backgroundColor: CATEGORY_META[category].bgVar }}
+            />
+          </div>
         </div>
-      </div>
+        <div className={styles.stage3dFront} aria-hidden="true">
+          <div className={styles.fallbackFloaters}>
+            <span className={styles.fallbackFloaterA} />
+            <span className={styles.fallbackFloaterB} />
+            <span className={styles.fallbackFloaterC} />
+          </div>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className={styles.stage3d} aria-hidden="true">
-      <div ref={hostRef} className={styles.canvasHost} />
-    </div>
+    <>
+      <div className={styles.stage3dBack} aria-hidden="true">
+        <div ref={backHostRef} className={styles.canvasHost} />
+      </div>
+      <div className={styles.stage3dFront} aria-hidden="true">
+        <div ref={frontHostRef} className={styles.canvasHost} />
+      </div>
+    </>
   );
 }

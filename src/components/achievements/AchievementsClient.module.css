@@ -142,39 +142,70 @@
   word-break: break-word;
 }
 
-.splashWrap {
+.cylinderScene {
   position: relative;
   z-index: 2;
+  width: min(100%, 560px);
+  height: clamp(360px, 50vw, 460px);
+  perspective: 1600px;
+  perspective-origin: 50% 46%;
+  overflow: visible;
+  transform-style: preserve-3d;
+}
+
+.cylinderStage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(0);
+}
+
+.splashCard {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.85rem;
-  animation: splashSwipe 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+  pointer-events: none;
 }
 
-@keyframes splashSwipe {
-  from {
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(16px) rotate(-2deg);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-    transform: translateY(0) rotate(-2deg);
-  }
+.splashCardActive {
+  pointer-events: auto;
 }
 
 .splashFrame {
   position: relative;
-  width: clamp(210px, 24vw, 290px);
+  width: clamp(200px, 22vw, 270px);
   aspect-ratio: 4 / 5;
   border: 4px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-tint);
-  box-shadow: 10px 10px 0 var(--shadow);
-  transform: rotate(-2deg);
+  box-shadow:
+    10px 10px 0 var(--shadow),
+    0 0 0 1px color-mix(in srgb, var(--border) 35%, transparent);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   overflow: hidden;
+}
+
+.splashCardActive .splashFrame {
+  border-color: var(--gold);
+  box-shadow:
+    12px 12px 0 var(--shadow),
+    0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splashCard {
+    will-change: auto;
+  }
 }
 
 .splashImg {
@@ -216,7 +247,7 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 3;
+  z-index: 5;
   width: 2.5rem;
   height: 2.5rem;
   border: var(--border-w) solid var(--border);
@@ -265,7 +296,7 @@
   position: absolute;
   bottom: 0.75rem;
   right: 0.85rem;
-  z-index: 2;
+  z-index: 5;
   padding: 0.25rem 0.55rem;
   border: 2px solid var(--border);
   border-radius: 4px;
@@ -327,6 +358,11 @@
   .stage {
     min-height: 340px;
     padding: 1.25rem 0.75rem 2.5rem;
+  }
+
+  .cylinderScene {
+    width: min(100%, 360px);
+    height: 300px;
   }
 
   .splashFrame {

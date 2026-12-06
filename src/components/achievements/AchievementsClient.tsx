@@ -28,6 +28,19 @@ import styles from "./AchievementsClient.module.css";
 
 const Stage3D = dynamic(() => import("./Stage3D"), { ssr: false });
 
+const STAGE_VISIBLE_SPAN = 1;
+const STAGE_ANGLE_STEP = 78;
+const STAGE_RADIUS_PX = 280;
+const STAGE_CARD_GAP_PX = 28;
+
+function wrappedOffset(index: number, selected: number, count: number): number {
+  if (count <= 0) return 0;
+  let offset = index - selected;
+  if (offset > count / 2) offset -= count;
+  if (offset < -count / 2) offset += count;
+  return offset;
+}
+
 function matchesAchievement(
   ach: Achievement,
   member: Member,
@@ -90,9 +103,20 @@ export function AchievementsClient() {
   });
   const [theme, setTheme] = useState<ThemeMode>("teal");
   const [brokenSplash, setBrokenSplash] = useState<Record<string, boolean>>({});
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [stageRadius, setStageRadius] = useState(STAGE_RADIUS_PX);
+  const cylinderSceneRef = useRef<HTMLDivElement | null>(null);
 
   const detailRef = useRef<HTMLElement | null>(null);
   const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setReducedMotion(motionMq.matches);
+    syncMotion();
+    motionMq.addEventListener("change", syncMotion);
+    return () => motionMq.removeEventListener("change", syncMotion);
+  }, []);
 
   // Compute category counts (respecting activeYear & search)
   const categoryCounts = useMemo(() => {
@@ -144,6 +168,29 @@ export function AchievementsClient() {
   }, [filteredEntries, selectedSlug]);
 
   const effectiveSlug = activeEntry?.member.slug ?? selectedSlug;
+
+  // Size the invisible cylinder from the live card width so faces stay separated.
+  useEffect(() => {
+    const scene = cylinderSceneRef.current;
+    if (!scene) return;
+
+    const updateRadius = () => {
+      const frame = scene.querySelector<HTMLElement>(
+        `[data-splash-active="true"] [data-splash-frame="true"]`,
+      );
+      const cardWidth =
+        frame?.offsetWidth || (scene.clientWidth <= 360 ? 185 : 260);
+      const halfStepRad = ((STAGE_ANGLE_STEP - 14) * Math.PI) / 360;
+      const fitted =
+        cardWidth / (2 * Math.tan(halfStepRad)) + STAGE_CARD_GAP_PX;
+      setStageRadius(Math.max(220, Math.round(fitted)));
+    };
+
+    updateRadius();
+    const ro = new ResizeObserver(updateRadius);
+    ro.observe(scene);
+    return () => ro.disconnect();
+  }, [effectiveSlug, filteredMembers.length]);
 
   // Sync URL query params
   useEffect(() => {
@@ -247,9 +294,10 @@ export function AchievementsClient() {
   const visibleAchievements =
     activeEntry?.achievements ?? selectedMember.achievements;
   const topCategory = getTopCategory(selectedMember, activeCategory);
-  const topMeta = CATEGORY_META[topCategory];
-  const showSplashPhoto =
-    Boolean(selectedMember.photo) && !brokenSplash[selectedMember.slug];
+  const selectedIndex = Math.max(
+    0,
+    filteredMembers.findIndex((m) => m.slug === effectiveSlug),
+  );
 
   return (
     <div className={styles.page}>
@@ -339,43 +387,96 @@ export function AchievementsClient() {
                   ←
                 </button>
 
-                <div key={selectedMember.slug} className={styles.splashWrap}>
-                  <div className={styles.splashFrame}>
-                    {showSplashPhoto && selectedMember.photo ? (
-                      <Image
-                        src={selectedMember.photo}
-                        alt={`${selectedMember.name} — ${selectedMember.role}`}
-                        fill
-                        sizes="(max-width: 767px) 185px, 290px"
-                        className={styles.splashImg}
-                        priority
-                        onError={() =>
-                          setBrokenSplash((prev) => ({
-                            ...prev,
-                            [selectedMember.slug]: true,
-                          }))
-                        }
-                      />
-                    ) : (
-                      <div className={styles.splashInitials} aria-hidden="true">
-                        {getInitials(selectedMember.name)}
-                      </div>
-                    )}
-                  </div>
+                <div
+                  ref={cylinderSceneRef}
+                  className={styles.cylinderScene}
+                  aria-live="polite"
+                >
+                  <div className={styles.cylinderStage}>
+                    {filteredMembers.map((member, index) => {
+                      const offset = wrappedOffset(
+                        index,
+                        selectedIndex,
+                        filteredMembers.length,
+                      );
+                      if (Math.abs(offset) > STAGE_VISIBLE_SPAN) return null;
 
-                  <div
-                    className={styles.stageBadge}
-                    style={{
-                      backgroundColor: topMeta.bgVar,
-                      color: topMeta.fgVar,
-                    }}
-                  >
-                    <span>{topCategory}</span>
-                    <span>·</span>
-                    <span>
-                      {getMemberWins(selectedMember)}{" "}
-                      {getMemberWins(selectedMember) === 1 ? "Win" : "Wins"}
-                    </span>
+                      const isSelected = member.slug === effectiveSlug;
+                      const showPhoto =
+                        Boolean(member.photo) && !brokenSplash[member.slug];
+                      const memberTop = getTopCategory(member, activeCategory);
+                      const memberMeta = CATEGORY_META[memberTop];
+                      const angle = offset * STAGE_ANGLE_STEP;
+                      const opacity = isSelected ? 1 : 0.72;
+
+                      return (
+                        <div
+                          key={member.slug}
+                          className={`${styles.splashCard} ${
+                            isSelected ? styles.splashCardActive : ""
+                          }`}
+                          data-splash-active={isSelected ? "true" : undefined}
+                          style={{
+                            transform: `translate3d(-50%, -50%, 0) rotateY(${angle}deg) translateZ(${stageRadius}px)`,
+                            opacity,
+                            transition: reducedMotion
+                              ? "opacity 0.15s ease"
+                              : "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease",
+                          }}
+                          aria-hidden={!isSelected}
+                        >
+                          <div
+                            className={styles.splashFrame}
+                            data-splash-frame="true"
+                          >
+                            {showPhoto && member.photo ? (
+                              <Image
+                                src={member.photo}
+                                alt={
+                                  isSelected
+                                    ? `${member.name} — ${member.role}`
+                                    : ""
+                                }
+                                fill
+                                sizes="(max-width: 767px) 185px, 290px"
+                                className={styles.splashImg}
+                                priority={isSelected}
+                                onError={() =>
+                                  setBrokenSplash((prev) => ({
+                                    ...prev,
+                                    [member.slug]: true,
+                                  }))
+                                }
+                              />
+                            ) : (
+                              <div
+                                className={styles.splashInitials}
+                                aria-hidden="true"
+                              >
+                                {getInitials(member.name)}
+                              </div>
+                            )}
+                          </div>
+
+                          {isSelected && (
+                            <div
+                              className={styles.stageBadge}
+                              style={{
+                                backgroundColor: memberMeta.bgVar,
+                                color: memberMeta.fgVar,
+                              }}
+                            >
+                              <span>{memberTop}</span>
+                              <span>·</span>
+                              <span>
+                                {getMemberWins(member)}{" "}
+                                {getMemberWins(member) === 1 ? "Win" : "Wins"}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
