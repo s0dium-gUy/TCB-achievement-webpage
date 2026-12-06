@@ -1,30 +1,30 @@
 :root {
-  /* Core TCB Club Palette */
-  --ink: #080c12;
-  --teal: #14b8a6;
-  --teal-deep: #0d9488;
-  --gold: #f5b82e;
-  --paper: #f4f1e8;
-  --white: #ffffff;
-  --coral: #ff6b57;
-  --lavender: #b794f6;
+  /* Official TCB Club Palette */
+  --ink: #090e13;
+  --surface-card: #101a21;
+  --surface-secondary: #14232b;
+  --teal-deep: #087f73;
+  --cyan: #20c7bd;
+  --text-primary: #f0f4f3;
+  --text-secondary: #a6b5ba;
+  --border-subtle: #24504f;
 
-  /* Category Tokens */
-  --cat-hackathon-bg: #14b8a6;
-  --cat-hackathon-fg: #080c12;
-  --cat-competition-bg: #f5b82e;
-  --cat-competition-fg: #080c12;
-  --cat-placement-bg: #f4f1e8;
-  --cat-placement-fg: #080c12;
-  --cat-event-bg: #ff6b57;
-  --cat-event-fg: #080c12;
-  --cat-other-bg: #b794f6;
-  --cat-other-fg: #080c12;
+  /* Category Tokens (Unified Teal / Cyan Spectrum) */
+  --cat-hackathon-bg: #087f73;
+  --cat-hackathon-fg: #f0f4f3;
+  --cat-competition-bg: #0e6b64;
+  --cat-competition-fg: #f0f4f3;
+  --cat-placement-bg: #144e4d;
+  --cat-placement-fg: #f0f4f3;
+  --cat-event-bg: #14232b;
+  --cat-event-fg: #20c7bd;
+  --cat-other-bg: #102a30;
+  --cat-other-fg: #a6b5ba;
 
-  /* Neobrutalist Geometry */
-  --border-w: 3px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  /* Technical PCB Geometry */
+  --border-w: 1.5px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
 
   /* Typography */
   --font-sans: var(--font-space), ui-sans-serif, system-ui, sans-serif;
@@ -32,44 +32,46 @@
   --font-code: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Theme 1: Teal (default) — crisp paper canvas, ink borders, teal & gold accents */
+/* Theme 1: Deep Teal (default) — ink black canvas, deep teal primary, cyan active accents */
 html[data-theme="teal"] {
-  color-scheme: light;
-  --bg: var(--paper);
-  --surface: var(--white);
-  --surface-muted: #e9e4d7;
-  --surface-tint: #ccf5ef;
-  --text: var(--ink);
-  --text-muted: #334155;
-  --primary: var(--teal);
-  --primary-fg: var(--ink);
-  --accent: var(--gold);
+  color-scheme: dark;
+  --bg: var(--ink);
+  --surface: var(--surface-card);
+  --surface-muted: var(--surface-secondary);
+  --surface-tint: #0d1d24;
+  --text: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --primary: var(--teal-deep);
+  --primary-fg: var(--text-primary);
+  --accent: var(--cyan);
   --accent-fg: var(--ink);
-  --border: var(--ink);
-  --shadow: var(--ink);
-  --dot-color: rgba(8, 12, 18, 0.14);
-  --focus-ring: #0d9488;
-  --watermark-stroke: rgba(8, 12, 18, 0.16);
+  --border: var(--border-subtle);
+  --shadow: rgba(0, 0, 0, 0.55);
+  --dot-color: rgba(36, 80, 79, 0.34);
+  --grid-color: rgba(36, 80, 79, 0.12);
+  --focus-ring: var(--cyan);
+  --watermark-stroke: rgba(36, 80, 79, 0.36);
 }
 
-/* Theme 2: Ink + Gold — deep ink navy canvas, gold borders & accents, teal highlights */
+/* Theme 2: Cyan Contrast — darker charcoal canvas with heightened cyan border contrast */
 html[data-theme="ink"] {
   color-scheme: dark;
-  --bg: #080c12;
-  --surface: #111824;
-  --surface-muted: #192436;
-  --surface-tint: #132c33;
-  --text: #f4f1e8;
-  --text-muted: #b8c2d1;
-  --primary: var(--gold);
-  --primary-fg: var(--ink);
-  --accent: var(--teal);
+  --bg: #060a0e;
+  --surface: #0d161d;
+  --surface-muted: var(--surface-secondary);
+  --surface-tint: #0a1f24;
+  --text: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --primary: var(--teal-deep);
+  --primary-fg: var(--text-primary);
+  --accent: var(--cyan);
   --accent-fg: var(--ink);
-  --border: #f5b82e;
-  --shadow: #000000;
-  --dot-color: rgba(245, 184, 46, 0.16);
-  --focus-ring: #14b8a6;
-  --watermark-stroke: rgba(245, 184, 46, 0.22);
+  --border: #2c6462;
+  --shadow: rgba(0, 0, 0, 0.72);
+  --dot-color: rgba(32, 199, 189, 0.16);
+  --grid-color: rgba(32, 199, 189, 0.06);
+  --focus-ring: var(--cyan);
+  --watermark-stroke: rgba(32, 199, 189, 0.18);
 }
 
 *,
@@ -90,16 +92,22 @@ body {
   overflow-x: clip;
 }
 
-/* Dot-grid / halftone neobrutalist background */
+/* Subtle PCB-inspired micro-grid and node dots */
 body {
-  background-image: radial-gradient(var(--dot-color) 1.5px, transparent 1.5px);
-  background-size: 20px 20px;
+  background-image:
+    radial-gradient(var(--dot-color) 1.25px, transparent 1.25px),
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size:
+    24px 24px,
+    48px 48px,
+    48px 48px;
 }
 
-/* Accessible thick teal focus ring */
+/* Accessible cyan focus ring */
 :focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 3px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 button,

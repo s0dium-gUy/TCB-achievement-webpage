@@ -1,9 +1,7 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { CATEGORIES, type Category } from "@/lib/achievements/data";
 import { CategoryIcon } from "./CategoryIcon";
-import { CATEGORY_META } from "./categoryMeta";
 import styles from "./Filters.module.css";
 
 export type ThemeMode = "teal" | "ink";
@@ -54,19 +52,13 @@ export function Filters({
         </button>
 
         {CATEGORIES.map((cat) => {
-          const meta = CATEGORY_META[cat];
           const isActive = activeCategory === cat;
-          const styleVars = {
-            "--pill-bg": meta.bgVar,
-            "--pill-fg": meta.fgVar,
-          } as CSSProperties;
 
           return (
             <button
               key={cat}
               type="button"
               className={`${styles.pill} ${isActive ? styles.pillActive : ""}`}
-              style={styleVars}
               onClick={() => onCategoryChange(cat)}
               aria-pressed={isActive}
             >
@@ -123,11 +115,11 @@ export function Filters({
           className={styles.themeBtn}
           onClick={onToggleTheme}
           aria-label={`Switch theme (current: ${
-            theme === "teal" ? "Teal" : "Ink + Gold"
+            theme === "teal" ? "Deep Teal" : "Cyan Contrast"
           })`}
         >
           <span className={styles.swatch} aria-hidden="true" />
-          <span>{theme === "teal" ? "Theme: Teal" : "Theme: Ink + Gold"}</span>
+          <span>{theme === "teal" ? "Theme: Deep Teal" : "Theme: Cyan Contrast"}</span>
         </button>
       </div>
     </div>

@@ -81,7 +81,7 @@ export default function Stage3D({ category }: Stage3DProps) {
 
   useEffect(() => {
     const hex = CATEGORY_META[category].threeColor;
-    const accent = category === "Competition" ? 0x14b8a6 : 0xf5b82e;
+    const accent = hex === 0x20c7bd ? 0x087f73 : 0x20c7bd;
     for (const mat of primaryMatsRef.current) mat.color.setHex(hex);
     for (const mat of accentMatsRef.current) mat.color.setHex(accent);
   }, [category]);
@@ -110,7 +110,7 @@ export default function Stage3D({ category }: Stage3DProps) {
 
     const bundles: MeshBundle[] = [];
     const outlineMat = new THREE.MeshBasicMaterial({
-      color: 0x080c12,
+      color: 0x090e13,
       side: THREE.BackSide,
     });
 
@@ -123,7 +123,10 @@ export default function Stage3D({ category }: Stage3DProps) {
       });
     const makeAccent = () =>
       new THREE.MeshStandardMaterial({
-        color: category === "Competition" ? 0x14b8a6 : 0xf5b82e,
+        color:
+          CATEGORY_META[category].threeColor === 0x20c7bd
+            ? 0x087f73
+            : 0x20c7bd,
         flatShading: true,
         roughness: 0.3,
         metalness: 0.35,
@@ -137,7 +140,7 @@ export default function Stage3D({ category }: Stage3DProps) {
     accentMatsRef.current = [backAccent, frontAccent];
 
     const inkMat = new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
+      color: 0x14232b,
       flatShading: true,
       roughness: 0.5,
       metalness: 0.15,
@@ -151,7 +154,7 @@ export default function Stage3D({ category }: Stage3DProps) {
       const ambient = new THREE.AmbientLight(0xffffff, 1.35);
       const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
       keyLight.position.set(4, 6, 5);
-      const rimLight = new THREE.DirectionalLight(0x14b8a6, 0.9);
+      const rimLight = new THREE.DirectionalLight(0x20c7bd, 0.95);
       rimLight.position.set(-5, -2, -4);
       scene.add(ambient, keyLight, rimLight);
     };

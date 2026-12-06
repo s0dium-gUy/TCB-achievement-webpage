@@ -20,7 +20,7 @@ import {
   type Category,
   type Member,
 } from "@/lib/achievements/data";
-import { CATEGORY_META, getInitials } from "./categoryMeta";
+import { getInitials } from "./categoryMeta";
 import { DetailPanel } from "./DetailPanel";
 import { Filters, type ThemeMode } from "./Filters";
 import { Roster } from "./Roster";
@@ -304,14 +304,36 @@ export function AchievementsClient() {
       <div className={styles.marquee} aria-hidden="true">
         <div className={styles.marqueeTrack}>
           <span>
-            THE CODEBREAKERS CLUB • RBU NAGPUR • {MEMBERS.length} CONTRIBUTORS •{" "}
-            {totalAchievements} ACHIEVEMENTS • HACKATHONS • PLACEMENTS •
-            OLYMPIADS •
+            <span className={styles.marqueeHighlight}>THE CODEBREAKERS CLUB</span>
+            <span className={styles.marqueeSep}>•</span>
+            RBU NAGPUR
+            <span className={styles.marqueeSep}>•</span>
+            <span className={styles.marqueeHighlight}>{MEMBERS.length}</span> CONTRIBUTORS
+            <span className={styles.marqueeSep}>•</span>
+            <span className={styles.marqueeHighlight}>{totalAchievements}</span> ACHIEVEMENTS
+            <span className={styles.marqueeSep}>•</span>
+            HACKATHONS
+            <span className={styles.marqueeSep}>•</span>
+            PLACEMENTS
+            <span className={styles.marqueeSep}>•</span>
+            OLYMPIADS
+            <span className={styles.marqueeSep}>•</span>
           </span>
           <span>
-            THE CODEBREAKERS CLUB • RBU NAGPUR • {MEMBERS.length} CONTRIBUTORS •{" "}
-            {totalAchievements} ACHIEVEMENTS • HACKATHONS • PLACEMENTS •
-            OLYMPIADS •
+            <span className={styles.marqueeHighlight}>THE CODEBREAKERS CLUB</span>
+            <span className={styles.marqueeSep}>•</span>
+            RBU NAGPUR
+            <span className={styles.marqueeSep}>•</span>
+            <span className={styles.marqueeHighlight}>{MEMBERS.length}</span> CONTRIBUTORS
+            <span className={styles.marqueeSep}>•</span>
+            <span className={styles.marqueeHighlight}>{totalAchievements}</span> ACHIEVEMENTS
+            <span className={styles.marqueeSep}>•</span>
+            HACKATHONS
+            <span className={styles.marqueeSep}>•</span>
+            PLACEMENTS
+            <span className={styles.marqueeSep}>•</span>
+            OLYMPIADS
+            <span className={styles.marqueeSep}>•</span>
           </span>
         </div>
       </div>
@@ -327,9 +349,10 @@ export function AchievementsClient() {
             </div>
 
             <div className={styles.sticker}>
-              <span>★</span>
+              <span className={styles.stickerStar} aria-hidden="true">★</span>
               <span>
-                {MEMBERS.length} Achievers · {totalAchievements} Wins
+                <strong className={styles.stickerNum}>{MEMBERS.length}</strong> Achievers ·{" "}
+                <strong className={styles.stickerNum}>{totalAchievements}</strong> Wins
               </span>
             </div>
           </div>
@@ -405,7 +428,6 @@ export function AchievementsClient() {
                       const showPhoto =
                         Boolean(member.photo) && !brokenSplash[member.slug];
                       const memberTop = getTopCategory(member, activeCategory);
-                      const memberMeta = CATEGORY_META[memberTop];
                       const angle = offset * STAGE_ANGLE_STEP;
                       const opacity = isSelected ? 1 : 0.72;
 
@@ -459,16 +481,10 @@ export function AchievementsClient() {
                           </div>
 
                           {isSelected && (
-                            <div
-                              className={styles.stageBadge}
-                              style={{
-                                backgroundColor: memberMeta.bgVar,
-                                color: memberMeta.fgVar,
-                              }}
-                            >
+                            <div className={styles.stageBadge}>
                               <span>{memberTop}</span>
-                              <span>·</span>
-                              <span>
+                              <span className={styles.stageBadgeSep}>·</span>
+                              <span className={styles.stageBadgeWins}>
                                 {getMemberWins(member)}{" "}
                                 {getMemberWins(member) === 1 ? "Win" : "Wins"}
                               </span>

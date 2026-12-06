@@ -2,7 +2,6 @@
 
 import type { Achievement, Member } from "@/lib/achievements/data";
 import { CategoryIcon } from "./CategoryIcon";
-import { CATEGORY_META } from "./categoryMeta";
 import { StatBlock } from "./StatBlock";
 import styles from "./DetailPanel.module.css";
 
@@ -77,17 +76,12 @@ export function DetailPanel({
 
       <ul className={styles.talents}>
         {filteredAchievements.map((ach, idx) => {
-          const meta = CATEGORY_META[ach.category];
           return (
             <li
               key={`${member.slug}-${ach.title}-${ach.org}-${idx}`}
               className={styles.card}
             >
-              <div
-                className={styles.iconBox}
-                style={{ background: meta.bgVar, color: meta.fgVar }}
-                aria-hidden="true"
-              >
+              <div className={styles.iconBox} aria-hidden="true">
                 <CategoryIcon category={ach.category} size={18} />
               </div>
 

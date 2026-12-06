@@ -32,19 +32,19 @@
 .fallbackDiamond {
   width: 190px;
   height: 190px;
-  border: 3px solid var(--border);
-  box-shadow: 6px 6px 0 var(--shadow);
+  border: 2px solid var(--border);
+  box-shadow: 0 8px 24px var(--shadow);
   transform: rotate(45deg);
-  opacity: 0.35;
+  opacity: 0.32;
 }
 
 .fallbackRing {
   position: absolute;
   width: 260px;
   height: 260px;
-  border: 3px dashed var(--border);
+  border: 2px dashed var(--accent);
   border-radius: 50%;
-  opacity: 0.25;
+  opacity: 0.22;
 }
 
 .fallbackFloaters {
@@ -56,17 +56,17 @@
 .fallbackFloaterB,
 .fallbackFloaterC {
   position: absolute;
-  border: 3px solid var(--border);
-  box-shadow: 3px 3px 0 var(--shadow);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 4px 12px var(--shadow);
   opacity: 0.55;
 }
 
 .fallbackFloaterA {
   top: 18%;
   left: 14%;
-  width: 28px;
-  height: 28px;
-  background: var(--gold);
+  width: 26px;
+  height: 26px;
+  background: var(--accent);
   transform: rotate(18deg);
   animation: floaterDriftA 7s ease-in-out infinite;
 }
@@ -76,7 +76,7 @@
   right: 16%;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: 4px;
   background: var(--primary);
   animation: floaterDriftB 8.5s ease-in-out infinite;
 }
@@ -86,7 +86,8 @@
   left: 22%;
   width: 22px;
   height: 22px;
-  background: var(--gold);
+  background: var(--surface-muted);
+  border-color: var(--accent);
   transform: rotate(45deg);
   animation: floaterDriftC 6.5s ease-in-out infinite;
 }
